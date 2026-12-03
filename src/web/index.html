@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090714">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>PhoneBox Glass — Desk Panel</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/panel.css">
+</head>
+<body class="panel-body">
+  <div id="wpWrap" aria-hidden="true">
+    <img id="wpImg" src="/assets/wallpapers/astronaut-purple.jpg" alt="" loading="eager">
+    <div id="wpScrim"></div>
+  </div>
+
+  <main class="panel-shell">
+    <section id="pager" aria-label="Desk Panel Pages"></section>
+
+    <footer class="dock glass-card" aria-label="Panel Controls">
+      <div class="dock-left">
+        <span class="status-pill" id="connPill">
+          <span class="status-dot" id="connDot"></span>
+          <span id="connText">PC Live</span>
+        </span>
+        <button class="page-pill-btn" id="openOverviewBtn" type="button" aria-label="All Pages">
+          <span id="activePageIcon"></span>
+          <span id="activePageTitle">Home</span>
+        </button>
+      </div>
+
+      <div class="dock-center">
+        <div class="dots" id="dots" role="tablist" aria-label="Pages"></div>
+      </div>
+
+      <div class="dock-right">
+        <button class="icon-btn" id="openThemeBtn" type="button" aria-label="Themes and Blur">
+          <span id="icoTheme"></span>
+          <span class="dock-hide-sm" id="lblThemes">Themes</span>
+        </button>
+        <button class="icon-btn" id="openPairBtn" type="button" aria-label="Connect Phone">
+          <span id="icoPair"></span>
+          <span class="dock-hide-sm" id="lblPair">Connect</span>
+        </button>
+        <button class="icon-btn" id="openNightBtn" type="button" aria-label="Nightstand Mode">
+          <span id="icoNight"></span>
+        </button>
+        <button class="icon-btn" id="btnFullscreen" type="button" aria-label="Toggle Fullscreen">
+          <span id="icoFullscreen"></span>
+        </button>
+        <a class="icon-btn" id="studioLink" href="/studio" aria-label="Open Studio Editor">
+          <span id="icoStudio"></span>
+          <span class="dock-hide-sm" id="lblStudio">Studio</span>
+        </a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Overview Modal -->
+  <div class="modal-backdrop" id="overviewModal" hidden>
+    <div class="modal-card glass-card" role="dialog" aria-modal="true" aria-labelledby="ovHeading">
+      <div class="modal-head">
+        <h2 id="ovHeading">All Pages</h2>
+        <button class="icon-btn" data-close-modal="overviewModal" type="button" aria-label="Close"></button>
+      </div>
+      <div class="kpi-sub" id="ovHint">Tap a page to jump · Swipe or use arrow/volume keys</div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <!-- Quick Theme & Blur Modal -->
+  <div class="modal-backdrop" id="themeModal" hidden>
+    <div class="modal-card glass-card" role="dialog" aria-modal="true" aria-labelledby="thHeading">
+      <div class="modal-head">
+        <h2 id="thHeading">Glass Themes &amp; Blur</h2>
+        <button class="icon-btn" data-close-modal="themeModal" type="button" aria-label="Close"></button>
+      </div>
+      <div class="theme-grid" id="themeGrid"></div>
+      <div class="slider-row">
+        <label for="slGlassBlur">Glass Blur</label>
+        <input id="slGlassBlur" type="range" min="0" max="40" value="22">
+        <span class="tabular" id="valGlassBlur">22px</span>
+      </div>
+      <div class="slider-row">
+        <label for="slWpBlur">Wallpaper Blur</label>
+        <input id="slWpBlur" type="range" min="0" max="28" value="3">
+        <span class="tabular" id="valWpBlur">3px</span>
+      </div>
+      <div class="slider-row">
+        <label for="slWpDim">Scrim Darken</label>
+        <input id="slWpDim" type="range" min="0" max="85" value="36">
+        <span class="tabular" id="valWpDim">36%</span>
+      </div>
+      <div class="slider-row">
+        <label for="slGlassOp">Glass Tint</label>
+        <input id="slGlassOp" type="range" min="10" max="80" value="34">
+        <span class="tabular" id="valGlassOp">34%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connect Phone (USB ADB & Wi-Fi QR) Modal -->
+  <div class="modal-backdrop" id="pairModal" hidden>
+    <div class="modal-card glass-card" role="dialog" aria-modal="true" aria-labelledby="pairHeading">
+      <div class="modal-head">
+        <h2 id="pairHeading">Connect Android Phone</h2>
+        <button class="icon-btn" data-close-modal="pairModal" type="button" aria-label="Close"></button>
+      </div>
+      <div id="pairBody" class="w-body" style="gap:12px;">Loading connection options...</div>
+    </div>
+  </div>
+
+  <!-- AI Coding Approval Sheet -->
+  <div class="modal-backdrop" id="approvalModal" hidden>
+    <div class="modal-card glass-card" role="dialog" aria-modal="true" aria-labelledby="apHeading">
+      <div class="modal-head">
+        <h2 id="apHeading">AI Permission Request</h2>
+        <button class="icon-btn" data-close-modal="approvalModal" type="button" aria-label="Close"></button>
+      </div>
+      <div id="approvalBody" class="w-body" style="gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Nightstand AOD Overlay -->
+  <div class="night-overlay" id="nightOverlay" hidden>
+    <div class="night-clock tabular" id="nightClock">--:--</div>
+    <div class="kpi-sub" id="nightDate"></div>
+    <button class="pill-btn" id="exitNightBtn" type="button">Exit Nightstand</button>
+  </div>
+
+  <div class="toast glass-card" id="toast" role="status"></div>
+
+  <script type="module" src="/js/panel.js"></script>
+</body>
+</html>

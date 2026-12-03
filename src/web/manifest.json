@@ -1,0 +1,18 @@
+{
+  "name": "PhoneBox Glass",
+  "short_name": "PhoneBox",
+  "description": "Frosted-glass desk panel and touch control deck",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#090714",
+  "theme_color": "#090714",
+  "icons": [
+    {
+      "src": "/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

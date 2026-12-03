@@ -1,0 +1,18 @@
+{
+  "name": "phonebox-glass",
+  "version": "1.0.0",
+  "description": "PhoneBox Glass — Turn an old Android phone into a frosted-glass desk panel and touch control deck with laptop wallpapers, Nevera typography, and automated visual QA.",
+  "type": "module",
+  "main": "src/server/index.mjs",
+  "scripts": {
+    "start": "node src/server/index.mjs",
+    "studio": "node src/server/index.mjs --open-studio",
+    "verify": "node scripts/verify-workflow.mjs"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.52.0"
+  }
+}

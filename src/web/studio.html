@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhoneBox Glass — Studio &amp; Layout Editor</title>
+  <link rel="icon" href="/icons/app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/panel.css">
+  <link rel="stylesheet" href="/css/studio.css">
+</head>
+<body class="studio-body">
+  <div id="wpWrap" aria-hidden="true">
+    <img id="wpImg" src="/assets/wallpapers/astronaut-purple.jpg" alt="" loading="eager">
+    <div id="wpScrim"></div>
+  </div>
+
+  <div class="studio-shell">
+    <header class="studio-topbar glass-card">
+      <div class="brand-mark">
+        <div class="brand-badge" id="brandIco"></div>
+        <div>
+          <div class="brand-name">PHONEBOX GLASS</div>
+          <div class="brand-sub">Desk Panel &amp; Touch Control Studio · Nevera Glass Engine</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <select class="select-input" id="langSelect" aria-label="Language" style="width:auto;min-width:130px;"></select>
+        <button class="pill-btn" id="btnTestNotify" type="button">Test Push</button>
+        <button class="pill-btn" id="btnTestApproval" type="button">Test AI Prompt</button>
+        <a class="pill-btn primary" href="/" target="_blank" rel="noopener">
+          <span id="openPanelIco"></span>
+          <span>Open Phone Panel</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Left Pane: Catalog / Themes / Templates / Connect -->
+    <aside class="studio-pane glass-card">
+      <div class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="themes" type="button"><span data-ico="sparkles"></span><span>Themes</span></button>
+        <button class="tab-btn" data-tab="templates" type="button"><span data-ico="layout"></span><span>Templates</span></button>
+        <button class="tab-btn" data-tab="widgets" type="button"><span data-ico="grid"></span><span>Widgets</span></button>
+        <button class="tab-btn" data-tab="connect" type="button"><span data-ico="smartphone"></span><span>Connect</span></button>
+      </div>
+
+      <div id="leftPaneBody" class="catalog-list"></div>
+    </aside>
+
+    <!-- Center Stage: Live Phone Preview + 12x6 Grid Editor -->
+    <section class="studio-pane glass-card studio-center">
+      <div class="stage-toolbar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="pageTabsBar"></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="pill-btn primary" data-stage-mode="preview" type="button">Live Preview</button>
+          <button class="pill-btn" data-stage-mode="editor" type="button">12×6 Editor</button>
+          <button class="pill-btn" id="btnOrientation" type="button">Landscape</button>
+        </div>
+      </div>
+
+      <div class="stage-frame" id="stageFrame">
+        <div class="phone-bezel landscape" id="phoneBezel">
+          <iframe class="phone-iframe" id="phoneIframe" src="/" title="Live Phone Panel Preview"></iframe>
+        </div>
+        <div class="editor-grid" id="editorGrid" hidden></div>
+      </div>
+    </section>
+
+    <!-- Right Pane: Glass & Blur Tuners + Widget Inspector -->
+    <aside class="studio-pane glass-card studio-right">
+      <div class="section-label">Glass &amp; Blur Appearance</div>
+      <div class="slider-row" style="grid-template-columns:108px 1fr 44px;">
+        <label for="stGlassBlur">Glass Blur</label>
+        <input id="stGlassBlur" type="range" min="0" max="40" value="22">
+        <span class="tabular" id="stValGlassBlur">22px</span>
+      </div>
+      <div class="slider-row" style="grid-template-columns:108px 1fr 44px;">
+        <label for="stWpBlur">Photo Blur</label>
+        <input id="stWpBlur" type="range" min="0" max="28" value="3">
+        <span class="tabular" id="stValWpBlur">3px</span>
+      </div>
+      <div class="slider-row" style="grid-template-columns:108px 1fr 44px;">
+        <label for="stWpDim">Scrim Dim</label>
+        <input id="stWpDim" type="range" min="0" max="85" value="36">
+        <span class="tabular" id="stValWpDim">36%</span>
+      </div>
+      <div class="slider-row" style="grid-template-columns:108px 1fr 44px;">
+        <label for="stGlassOp">Glass Tint</label>
+        <input id="stGlassOp" type="range" min="10" max="80" value="34">
+        <span class="tabular" id="stValGlassOp">34%</span>
+      </div>
+      <div class="slider-row" style="grid-template-columns:108px 1fr 44px;">
+        <label for="stRadius">Radius</label>
+        <input id="stRadius" type="range" min="0" max="32" value="20">
+        <span class="tabular" id="stValRadius">20px</span>
+      </div>
+      <div class="slider-row" style="grid-template-columns:108px 1fr 44px;">
+        <label for="stGap">Grid Gap</label>
+        <input id="stGap" type="range" min="2" max="24" value="10">
+        <span class="tabular" id="stValGap">10px</span>
+      </div>
+      <div class="slider-row" style="grid-template-columns:108px 1fr 44px;">
+        <label for="stFontScale">Font Scale</label>
+        <input id="stFontScale" type="range" min="75" max="140" value="100">
+        <span class="tabular" id="stValFontScale">100%</span>
+      </div>
+
+      <label class="pill-btn" style="justify-content:center;">
+        <span data-ico="upload"></span>
+        <span>Upload Laptop Wallpaper</span>
+        <input id="wpUploadInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      </label>
+
+      <div class="section-label" style="margin-top:6px;">Selected Widget Inspector</div>
+      <div id="inspectorBox" class="catalog-list">
+        <div class="kpi-sub">Switch to 12×6 Editor and click any widget tile to edit position, size, or remove it.</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast glass-card" id="toast" role="status"></div>
+  <script type="module" src="/js/studio.js"></script>
+</body>
+</html>

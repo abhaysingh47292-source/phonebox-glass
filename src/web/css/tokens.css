@@ -1,0 +1,133 @@
+@font-face {
+  font-family: 'Nevera';
+  src: url('/assets/fonts/Nevera-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Metropolis';
+  src: url('/assets/fonts/Metropolis-Medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-display: 'Nevera', 'Metropolis', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Nevera', 'Metropolis', system-ui, -apple-system, sans-serif;
+  --font-body: 'Metropolis', 'Nevera', system-ui, -apple-system, sans-serif;
+
+  /* Dynamic Glass & Blur Tokens (live-updated by Theme & Studio sliders) */
+  --bg-base: #090714;
+  --text: #f8fafc;
+  --text-muted: rgba(241, 245, 249, 0.72);
+  --accent: #c084fc;
+  --accent-2: #f472b6;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #fb7185;
+
+  --glass-blur: 22px;
+  --glass-sat: 168%;
+  --glass-bg: rgba(22, 16, 44, 0.34);
+  --glass-bg-strong: rgba(22, 16, 44, 0.56);
+  --glass-border: rgba(233, 213, 255, 0.24);
+  --glass-sheen: rgba(255, 255, 255, 0.32);
+  --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 var(--glass-sheen), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+  --wp-blur: 3px;
+  --wp-dim: 0.36;
+  --radius: 20px;
+  --gap: 10px;
+  --pad: 14px;
+  --font-scale: 1;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-base);
+  color: var(--text);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: inherit;
+}
+
+button, [role="button"], a {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* True Multi-Layer Frosted Glass Card */
+.glass-card {
+  position: relative;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--glass-bg) 92%, rgba(255, 255, 255, 0.16)), var(--glass-bg));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+}
+
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 38%, transparent 65%);
+}
+
+body[data-mode="light"] .glass-card {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

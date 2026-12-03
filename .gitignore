@@ -1,0 +1,7 @@
+node_modules/
+review-screenshots/
+data/config.json
+data/wallpapers/
+*.log
+.DS_Store
+Thumbs.db
