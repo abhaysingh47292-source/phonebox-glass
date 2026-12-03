@@ -109,9 +109,9 @@ async function main() {
 
     // 3. Switch to Kyoto Sunset Glass (Japanese Theme Wallpaper)
     await page.click('[data-theme-id="kyoto-sunset"]');
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     await page.click('#themeModal [data-close-modal]');
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(1600);
     await auditPage(page, 'landscape-kyoto');
     await page.screenshot({ path: path.join(SHOTS_DIR, '03-panel-landscape-kyoto.png') });
 
@@ -119,9 +119,9 @@ async function main() {
     await page.click('#openThemeBtn');
     await page.waitForTimeout(250);
     await page.click('[data-theme-id="arctic-frost"]');
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     await page.click('#themeModal [data-close-modal]');
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(1600);
     await auditPage(page, 'landscape-arctic-light');
     await page.screenshot({ path: path.join(SHOTS_DIR, '04-panel-landscape-arctic-light.png') });
 
@@ -129,10 +129,10 @@ async function main() {
     await page.click('#openThemeBtn');
     await page.waitForTimeout(200);
     await page.click('[data-theme-id="cosmic-violet"]');
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(400);
     await page.click('#themeModal [data-close-modal]');
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(1600);
     await auditPage(page, 'portrait-cosmic');
     await page.screenshot({ path: path.join(SHOTS_DIR, '02-panel-portrait-cosmic.png') });
 
