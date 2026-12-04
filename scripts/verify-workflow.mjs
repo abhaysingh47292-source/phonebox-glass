@@ -69,7 +69,8 @@ async function main() {
     // Verify API catalog counts
     const cat = await (await fetch(`${BASE}/api/catalog`)).json();
     console.log(`[api] Catalog: ${cat.themes.length} themes, ${cat.wallpapers.length} wallpapers, ${cat.templates.length} templates, ${cat.widgets.length} widgets, ${cat.languages.length} languages`);
-    if (cat.themes.length < 6) throw new Error('Expected 6 themes');
+    if (cat.themes.length !== 10) throw new Error(`Expected 10 themes, got ${cat.themes.length}`);
+    if (cat.wallpapers.length < 10) throw new Error(`Expected >=10 wallpapers, got ${cat.wallpapers.length}`);
     if (cat.templates.length !== 30) throw new Error(`Expected 30 templates, got ${cat.templates.length}`);
     if (cat.widgets.length !== 148) throw new Error(`Expected 148 widgets, got ${cat.widgets.length}`);
     if (cat.languages.length !== 13) throw new Error(`Expected 13 languages, got ${cat.languages.length}`);
@@ -124,6 +125,23 @@ async function main() {
     await page.waitForTimeout(1600);
     await auditPage(page, 'landscape-arctic-light');
     await page.screenshot({ path: path.join(SHOTS_DIR, '04-panel-landscape-arctic-light.png') });
+
+    // 4b. Verify all 4 custom uploaded wallpaper themes
+    for (const [id, file] of [
+      ['spider-crimson', '10-theme-spider-crimson.png'],
+      ['bleach-crimson', '11-theme-bleach-crimson.png'],
+      ['kame-island', '12-theme-kame-island.png'],
+      ['vice-neon', '13-theme-vice-neon.png']
+    ]) {
+      await page.click('#openThemeBtn');
+      await page.waitForTimeout(200);
+      await page.click(`[data-theme-id="${id}"]`);
+      await page.waitForTimeout(400);
+      await page.click('#themeModal [data-close-modal]');
+      await page.waitForTimeout(1600);
+      await auditPage(page, `landscape-${id}`);
+      await page.screenshot({ path: path.join(SHOTS_DIR, file) });
+    }
 
     // 5. Switch back to Cosmic Violet & test Portrait Phone (390x844)
     await page.click('#openThemeBtn');

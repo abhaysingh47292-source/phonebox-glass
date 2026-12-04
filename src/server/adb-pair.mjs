@@ -8,6 +8,9 @@ const execFileAsync = promisify(execFile);
 
 const CANDIDATE_ADB_PATHS = [
   'adb',
+  '/usr/bin/adb',
+  '/usr/local/bin/adb',
+  process.env.HOME ? `${process.env.HOME}/Android/Sdk/platform-tools/adb` : '',
   'C:\\Users\\LENOVO\\Downloads\\platform-tools-latest-windows\\platform-tools\\adb.exe',
   'C:\\platform-tools\\adb.exe',
   `${process.env.LOCALAPPDATA || ''}\\Android\\Sdk\\platform-tools\\adb.exe`

@@ -9,6 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SMTC_SCRIPT = path.join(__dirname, 'smtc.ps1');
 const execFileAsync = promisify(execFile);
 const IS_WIN = process.platform === 'win32';
+const IS_LINUX = process.platform === 'linux';
 
 class TelemetryEngine {
   constructor() {
@@ -232,9 +233,59 @@ class TelemetryEngine {
         // ignore
       }
     }
+    if (IS_LINUX && this.gpuInfo.source === 'probe') {
+      try {
+        const drmDir = '/sys/class/drm';
+        if (fs.existsSync(drmDir)) {
+          const cards = fs.readdirSync(drmDir).filter(c => /^card\d+$/.test(c));
+          for (const card of cards) {
+            const busyPath = path.join(drmDir, card, 'device', 'gpu_busy_percent');
+            if (fs.existsSync(busyPath)) {
+              const util = Number(fs.readFileSync(busyPath, 'utf8').trim()) || 0;
+              this.gpuInfo.name = `Linux GPU (${card})`;
+              this.gpuInfo.util = util;
+              this.gpuInfo.source = 'sysfs';
+              break;
+            }
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
   }
 
   async #pollNetwork() {
+    if (IS_LINUX) {
+      try {
+        const raw = fs.readFileSync('/proc/net/dev', 'utf8');
+        let best = null;
+        for (const line of raw.split('\n').slice(2)) {
+          const idx = line.indexOf(':');
+          if (idx < 0) continue;
+          const iface = line.slice(0, idx).trim();
+          if (!iface || iface === 'lo') continue;
+          const cols = line.slice(idx + 1).trim().split(/\s+/).map(Number);
+          const rx = cols[0] || 0;
+          const tx = cols[8] || 0;
+          if (!best || rx + tx > best.rx + best.tx) best = { iface, rx, tx };
+        }
+        if (best) {
+          const now = Date.now();
+          if (this.prevNet) {
+            const dt = Math.max(0.5, (now - this.prevNet.ts) / 1000);
+            this.netRates = {
+              iface: best.iface,
+              downKbps: Math.round(Math.max(0, best.rx - this.prevNet.rx) / 1024 / dt),
+              upKbps: Math.round(Math.max(0, best.tx - this.prevNet.tx) / 1024 / dt),
+              pingMs: this.netRates.pingMs
+            };
+          }
+          this.prevNet = { rx: best.rx, tx: best.tx, ts: now };
+        }
+      } catch { /* ignore */ }
+      return;
+    }
     if (!IS_WIN) return;
     try {
       const { stdout } = await execFileAsync('powershell', [
@@ -263,6 +314,20 @@ class TelemetryEngine {
   }
 
   async #pollProcesses() {
+    if (IS_LINUX) {
+      try {
+        const { stdout } = await execFileAsync('ps', ['-eo', 'pid=,comm=,rss=,etimes=', '--sort=-rss'], { timeout: 2500 });
+        this.processes = stdout.trim().split('\n').slice(0, 12).map(line => {
+          const parts = line.trim().split(/\s+/);
+          const pid = Number(parts[0]);
+          const name = parts[1] || 'proc';
+          const rssKb = Number(parts[2]) || 0;
+          const secs = Number(parts[3]) || 0;
+          return { pid, name, memMb: +(rssKb / 1024).toFixed(1), cpuSec: secs };
+        }).filter(p => Number.isFinite(p.pid));
+      } catch { /* ignore */ }
+      return;
+    }
     if (!IS_WIN) return;
     try {
       const { stdout } = await execFileAsync('powershell', [
@@ -283,6 +348,27 @@ class TelemetryEngine {
   }
 
   async #pollBattery() {
+    if (IS_LINUX) {
+      try {
+        const psDir = '/sys/class/power_supply';
+        if (fs.existsSync(psDir)) {
+          const bat = fs.readdirSync(psDir).find(d => /^BAT/i.test(d));
+          if (bat) {
+            const cap = Number(fs.readFileSync(path.join(psDir, bat, 'capacity'), 'utf8').trim());
+            const status = fs.readFileSync(path.join(psDir, bat, 'status'), 'utf8').trim();
+            if (Number.isFinite(cap)) {
+              this.battery = {
+                present: true,
+                percent: Math.min(100, Math.max(0, cap)),
+                charging: /charging|full/i.test(status) && !/discharging/i.test(status),
+                acConnected: !/discharging/i.test(status)
+              };
+            }
+          }
+        }
+      } catch { /* ignore */ }
+      return;
+    }
     if (!IS_WIN) return;
     try {
       const { stdout } = await execFileAsync('powershell', [
@@ -305,6 +391,27 @@ class TelemetryEngine {
   }
 
   async #pollDisks() {
+    if (IS_LINUX) {
+      try {
+        const { stdout } = await execFileAsync('df', ['-B1', '-P', '-x', 'tmpfs', '-x', 'devtmpfs'], { timeout: 2500 });
+        const lines = stdout.trim().split('\n').slice(1);
+        this.disks = lines.slice(0, 4).map(line => {
+          const cols = line.trim().split(/\s+/);
+          const total = Number(cols[1]) || 0;
+          const used = Number(cols[2]) || 0;
+          const free = Number(cols[3]) || 0;
+          const mount = cols[5] || '/';
+          return {
+            drive: mount,
+            freeGb: +(free / 1073741824).toFixed(1),
+            usedGb: +(used / 1073741824).toFixed(1),
+            totalGb: +(total / 1073741824).toFixed(1),
+            percent: total > 0 ? Math.round((used / total) * 100) : 0
+          };
+        }).filter(d => d.totalGb > 0);
+      } catch { /* ignore */ }
+      return;
+    }
     if (!IS_WIN) return;
     try {
       const { stdout } = await execFileAsync('powershell', [
@@ -324,6 +431,10 @@ class TelemetryEngine {
   }
 
   async #pollWindowsMediaAndVolume() {
+    if (IS_LINUX) {
+      await this.#pollLinuxMediaAndVolume();
+      return;
+    }
     if (!IS_WIN) return;
     try {
       const { stdout } = await execFileAsync('powershell', [
@@ -378,6 +489,55 @@ class TelemetryEngine {
     } catch {
       // ignore
     }
+  }
+
+  async #pollLinuxMediaAndVolume() {
+    // 1. Volume & Mute via wpctl (PipeWire) -> pactl (PulseAudio) -> amixer (ALSA)
+    try {
+      const { stdout } = await execFileAsync('wpctl', ['get-volume', '@DEFAULT_AUDIO_SINK@'], { timeout: 1500 });
+      const m = stdout.match(/Volume:\s*([0-9.]+)/i);
+      if (m) {
+        this.media.volume = Math.min(100, Math.round(Number(m[1]) * 100));
+        this.media.muted = /\[MUTED\]/i.test(stdout);
+      }
+    } catch {
+      try {
+        const { stdout } = await execFileAsync('pactl', ['get-sink-volume', '@DEFAULT_SINK@'], { timeout: 1500 });
+        const m = stdout.match(/(\d+)%/);
+        if (m) this.media.volume = Math.min(100, Number(m[1]));
+        const muteOut = await execFileAsync('pactl', ['get-sink-mute', '@DEFAULT_SINK@'], { timeout: 1500 });
+        this.media.muted = /yes/i.test(muteOut.stdout);
+      } catch { /* ignore */ }
+    }
+
+    // 2. MPRIS Media metadata via playerctl
+    try {
+      const { stdout } = await execFileAsync('playerctl', [
+        'metadata', '--format',
+        '{{playerName}}||{{status}}||{{title}}||{{artist}}||{{album}}||{{position}}||{{mpris:length}}'
+      ], { timeout: 1800 });
+      const parts = stdout.trim().split('||');
+      if (parts.length >= 3 && parts[2]) {
+        this.media.app = parts[0] || 'Media';
+        this.media.status = parts[1] === 'Playing' ? 'Playing' : 'Paused';
+        this.media.title = parts[2] || 'Unknown Track';
+        this.media.artist = parts[3] || this.media.app;
+        this.media.album = parts[4] || '';
+        this.media.posSec = Math.max(0, Math.round((Number(parts[5]) || 0) / 1000000));
+        this.media.durSec = Math.max(0, Math.round((Number(parts[6]) || 0) / 1000000));
+        this.media.artDataUrl = null;
+        return;
+      }
+    } catch {
+      // No active playerctl player
+    }
+    this.media.title = 'No Active Media';
+    this.media.artist = 'Play audio on your PC to sync';
+    this.media.app = 'System Audio';
+    this.media.status = 'Paused';
+    this.media.posSec = 0;
+    this.media.durSec = 0;
+    this.media.artDataUrl = null;
   }
 
   #scanAiSessions() {
@@ -496,6 +656,14 @@ class TelemetryEngine {
       }
       if (IS_WIN) {
         await sendVirtualKeyWin(vk);
+      } else if (IS_LINUX) {
+        const pMap = { playpause: 'play-pause', next: 'next', prev: 'previous', stop: 'stop' };
+        if (pMap[payload.command]) {
+          await execFileAsync('playerctl', [pMap[payload.command]], { timeout: 1500 }).catch(() => {});
+        } else if (payload.command === 'mute') {
+          await execFileAsync('wpctl', ['set-mute', '@DEFAULT_AUDIO_SINK@', 'toggle'], { timeout: 1500 })
+            .catch(() => execFileAsync('pactl', ['set-sink-mute', '@DEFAULT_SINK@', 'toggle'], { timeout: 1500 }).catch(() => {}));
+        }
       }
       this.#emit();
       return { ok: true, media: this.media };
@@ -510,6 +678,9 @@ class TelemetryEngine {
         const steps = Math.round((level - prev) / 2);
         const vk = steps > 0 ? 0xAF : 0xAE;
         await sendVirtualKeyBurstWin(vk, Math.min(25, Math.abs(steps)));
+      } else if (IS_LINUX) {
+        await execFileAsync('wpctl', ['set-volume', '@DEFAULT_AUDIO_SINK@', `${level}%`], { timeout: 1500 })
+          .catch(() => execFileAsync('pactl', ['set-sink-volume', '@DEFAULT_SINK@', `${level}%`], { timeout: 1500 }).catch(() => {}));
       }
       this.#emit();
       return { ok: true, volume: level };
@@ -528,26 +699,54 @@ class TelemetryEngine {
       }
     }
 
+    if (type === 'url') {
+      const target = String(payload.target || '').trim();
+      if (!/^https?:\/\//i.test(target)) return { ok: false, error: 'Invalid URL' };
+      if (IS_WIN) {
+        spawn('cmd.exe', ['/c', 'start', '""', target], { detached: true, stdio: 'ignore' }).unref();
+      } else if (IS_LINUX) {
+        spawn('xdg-open', [target], { detached: true, stdio: 'ignore' }).unref();
+      } else {
+        spawn('open', [target], { detached: true, stdio: 'ignore' }).unref();
+      }
+      return { ok: true, launched: target };
+    }
+
     if (type === 'launch') {
       const target = String(payload.target || '').trim();
       if (!target) return { ok: false, error: 'Missing target' };
       if (IS_WIN) {
         spawn('cmd.exe', ['/c', 'start', '""', target], { detached: true, stdio: 'ignore' }).unref();
+      } else if (IS_LINUX) {
+        const linuxCmd = target === 'wt'
+          ? 'x-terminal-emulator || gnome-terminal || konsole || kitty || alacritty || xterm'
+          : target;
+        spawn('bash', ['-lc', `${linuxCmd} >/dev/null 2>&1 &`], { detached: true, stdio: 'ignore' }).unref();
+      } else {
+        spawn('open', ['-a', target], { detached: true, stdio: 'ignore' }).unref();
       }
       return { ok: true, launched: target };
     }
 
     if (type === 'hotkey') {
-      if (payload.target === 'screenshot' && IS_WIN) {
-        spawn('cmd.exe', ['/c', 'start', 'ms-screenclip:'], { detached: true, stdio: 'ignore' }).unref();
+      if (payload.target === 'screenshot') {
+        if (IS_WIN) {
+          spawn('cmd.exe', ['/c', 'start', 'ms-screenclip:'], { detached: true, stdio: 'ignore' }).unref();
+        } else if (IS_LINUX) {
+          spawn('bash', ['-lc', '(gnome-screenshot -i || flameshot gui || xfce4-screenshooter || grim) >/dev/null 2>&1 &'], { detached: true, stdio: 'ignore' }).unref();
+        }
         return { ok: true };
       }
       return { ok: true };
     }
 
     if (type === 'system') {
-      if (payload.target === 'lock' && IS_WIN) {
-        spawn('rundll32.exe', ['user32.dll,LockWorkStation'], { detached: true, stdio: 'ignore' }).unref();
+      if (payload.target === 'lock') {
+        if (IS_WIN) {
+          spawn('rundll32.exe', ['user32.dll,LockWorkStation'], { detached: true, stdio: 'ignore' }).unref();
+        } else if (IS_LINUX) {
+          spawn('loginctl', ['lock-session'], { detached: true, stdio: 'ignore' }).unref();
+        }
         return { ok: true };
       }
       return { ok: true };
@@ -556,7 +755,9 @@ class TelemetryEngine {
     if (type === 'command') {
       const cmd = String(payload.command || '').trim();
       if (!cmd) return { ok: false, error: 'Empty command' };
-      const { stdout, stderr } = await execFileAsync('powershell', ['-NoProfile', '-Command', cmd], { timeout: 5000 });
+      const { stdout, stderr } = IS_WIN
+        ? await execFileAsync('powershell', ['-NoProfile', '-Command', cmd], { timeout: 5000 })
+        : await execFileAsync('bash', ['-lc', cmd], { timeout: 5000 });
       return { ok: true, output: (stdout || stderr || '').trim().slice(0, 400) };
     }
 

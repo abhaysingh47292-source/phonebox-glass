@@ -5,16 +5,16 @@
 <h1 align="center">PhoneBox Glass</h1>
 
 <p align="center">
-  <strong>Turn an old Android phone into a frosted-glass desk panel and touch control deck for your PC.</strong><br>
-  True <code>backdrop-filter</code> glass &amp; blur over your laptop wallpapers, <strong>Nevera</strong> display typography, live hardware telemetry, Windows SMTC media controls, USB ADB &amp; Wi-Fi QR pairing, and an automated Chrome visual QA workflow.
+  <strong>Turn an old Android phone into a frosted-glass desk panel and touch control deck for Windows &amp; Linux.</strong><br>
+  True <code>backdrop-filter</code> glass &amp; blur over curated wallpapers, <strong>Nevera</strong> display typography, live Windows &amp; Linux hardware telemetry, SMTC / MPRIS media controls, USB ADB &amp; Wi-Fi QR pairing, 1-click desktop shortcuts, and login auto-start services.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Widgets-148-c084fc?style=flat-square" alt="148 Widgets">
   <img src="https://img.shields.io/badge/Templates-30-818cf8?style=flat-square" alt="30 Templates">
   <img src="https://img.shields.io/badge/Languages-13-f472b6?style=flat-square" alt="13 Languages">
-  <img src="https://img.shields.io/badge/Glass%20Themes-6-38bdf8?style=flat-square" alt="6 Glass Themes">
-  <img src="https://img.shields.io/badge/Node.js-24%2B-34d399?style=flat-square" alt="Node.js 24+">
+  <img src="https://img.shields.io/badge/Glass%20Themes-10-38bdf8?style=flat-square" alt="10 Glass Themes">
+  <img src="https://img.shields.io/badge/Windows%20%7C%20Linux-Node%2020%2B-34d399?style=flat-square" alt="Windows and Linux">
 </p>
 
 <p align="center">
@@ -25,11 +25,15 @@
 
 ## Showcase Gallery
 
-### Curated Frosted Glass Themes (Dark &amp; Daylight Modes)
+### 10 Curated Frosted Glass Themes
 
 | Cosmic Violet Glass | Kyoto Sunset Glass |
 |---|---|
 | ![Cosmic Violet Glass](docs/screenshots/home-cosmic.png) | ![Kyoto Sunset Glass](docs/screenshots/kyoto-sunset.png) |
+| **Spider-Verse Crimson** | **Hollow Scarlet Glass** |
+| ![Spider-Verse Crimson](docs/screenshots/spider-crimson.png) | ![Hollow Scarlet Glass](docs/screenshots/bleach-crimson.png) |
+| **Kame Nimbus Glass** | **Vice Neon Dusk** |
+| ![Kame Nimbus Glass](docs/screenshots/kame-island.png) | ![Vice Neon Dusk](docs/screenshots/vice-neon.png) |
 | **Arctic Frost Light Glass** | **System Telemetry &amp; Live Charts** |
 | ![Arctic Frost Light Glass](docs/screenshots/arctic-frost.png) | ![System Telemetry](docs/screenshots/system-telemetry.png) |
 
@@ -48,58 +52,49 @@
 ## Key Features
 
 - **True Frosted Glass &amp; Blur Engine**: Multi-layered `backdrop-filter: blur(...) saturate(...)` cards with specular top rims, contrast-preserving scrims, and live sliders for **Glass Blur**, **Wallpaper Blur**, **Scrim Dim**, **Glass Tint Opacity**, **Corner Radius**, **Grid Gap**, and **Font Scale**.
-- **Laptop Wallpapers &amp; Nevera Typography**: Ships with 6 curated themes paired with local wallpapers (`astronaut-purple.jpg`, `japanese-sunset.jpg`, `obsidian-orb.jpg`, `prism-dark.jpg`, `cobalt-bloom.jpg`, `arctic-silk.jpg`), custom wallpaper upload (`POST /api/wallpaper`), **Nevera** display typography, and zero-emoji uniform-stroke SVG icons.
-- **Real-Time Desktop Telemetry (SSE `/api/stream`)**: Live CPU load &amp; thread frequency, GPU utilization/thermals (`nvidia-smi` / WMI), RAM usage, Disk space, Network RX/TX throughput, Battery status, and Top Processes with one-tap **End Process**.
-- **Windows SMTC Now Playing &amp; Volume Deck**: Pulls real track title, artist, album, source app, playback state, elapsed timeline, and album art via `GlobalSystemMediaTransportControlsSessionManager` (`src/server/smtc.ps1`), paired with Play/Pause/Prev/Next, Mute, and fine `-`/`+` volume controls.
+- **10 Built-in Glass Themes + Custom Wallpapers**: Cosmic Violet, Kyoto Sunset, Eclipse Obsidian, Iridescent Prism, Cobalt Flow, Arctic Frost Light, **Spider-Verse Crimson**, **Hollow Scarlet**, **Kame Nimbus**, and **Vice Neon Dusk** — plus drag-and-drop wallpaper upload (`POST /api/wallpaper`).
+- **Full Windows &amp; Linux Telemetry**:
+  - **Windows**: CPU, RAM, NVIDIA/WMI GPU, Disks (`Get-PSDrive`), Network RX/TX, Battery, Top Processes + End Task, WinRT SMTC Now Playing + Artwork, Master Volume, app launch, lock, and screenshot.
+  - **Linux**: CPU, RAM, NVIDIA (`nvidia-smi`) &amp; AMD/Intel DRM sysfs GPU, Disks (`df`), Network RX/TX (`/proc/net/dev`), Battery (`/sys/class/power_supply`), Top Processes (`ps`) + End Task, `playerctl` (MPRIS) Now Playing, `wpctl`/`pactl` Master Volume &amp; Mute, `xdg-open`, `loginctl lock-session`, and screenshot triggers.
 - **148 Widgets, 30 Templates &amp; 13 Languages**: Includes AI Quotas &amp; Sessions (with interactive Allow / Deny / Always Allow prompts), Pomodoro, Desk Notes, Checklists, Weather &amp; Forecast, Hacker News, Crypto/FX, Webhook Push &amp; Notification Inbox, and RTL Arabic support.
-- **USB ADB &amp; Wi-Fi QR Connection**: Auto-detects `adb.exe` for one-click `adb reverse tcp:8765 tcp:8765` tunneling or generates a Wi-Fi pairing QR code + 6-digit PIN, installable as a full-screen Android PWA (`display: fullscreen`) with Screen Wake Lock and a 1-tap Fullscreen dock button.
-- **Automated Visual QA Workflow**: `npm run verify` launches the agent, checks all REST APIs, drives headless Google Chrome across portrait, landscape, dark/light themes, and Desktop Studio, and asserts font loading, backdrop blur, zero horizontal overflow, zero console/HTTP errors, and zero emojis.
+- **USB ADB &amp; Wi-Fi QR Connection**: Auto-detects `adb` on Windows and Linux for one-click `adb reverse tcp:8765 tcp:8765` tunneling or generates a Wi-Fi pairing QR code + 6-digit PIN, installable as a full-screen Android PWA (`display: fullscreen`) with Screen Wake Lock and a 1-tap Fullscreen dock button.
+- **Automated Visual QA Workflow**: `npm run verify` runs headless Google Chrome across portrait, landscape, all glass themes, and Desktop Studio to assert font loading, backdrop blur, zero horizontal overflow, zero console/HTTP errors, and zero emojis.
 
 ---
 
-## Quick Start
+## Quick Start &amp; Auto-Start Installers
 
-### 1. Run on Windows / Linux / macOS
+### Windows (1-Click Shortcut + Startup Service)
+
+```powershell
+git clone https://github.com/abhaysingh47292-source/phonebox-glass.git
+cd phonebox-glass
+npm install
+powershell -ExecutionPolicy Bypass -File scripts/install-windows-autostart.ps1
+```
+
+- Creates a **Desktop app shortcut** (`PhoneBox Glass.lnk`) pointing to [`Start-PhoneBox.bat`](Start-PhoneBox.bat) — double-click anytime to launch the agent and open Studio.
+- Registers a silent **Windows Startup** launcher (`PhoneBoxGlass.vbs` in your Startup folder) so the agent starts automatically on every login without a terminal window.
+
+### Linux (Desktop App Shortcut + `systemd` User Auto-Start)
 
 ```bash
 git clone https://github.com/abhaysingh47292-source/phonebox-glass.git
 cd phonebox-glass
 npm install
-npm run studio
+chmod +x start-phonebox.sh scripts/install-linux-autostart.sh
+./scripts/install-linux-autostart.sh
 ```
 
-Or on Windows PowerShell, run:
-
-```powershell
-.\Start-PhoneBox.ps1
-```
-
-- **Phone Desk Panel:** `http://127.0.0.1:8765/`
-- **Desktop Visual Studio:** `http://127.0.0.1:8765/studio`
-- **Automated Visual QA:** `npm run verify`
-
-### 2. Connect Your Android Phone
-
-- **Wi-Fi:** Open **Studio -> Connect**, scan the QR code on your phone (on the same Wi-Fi network), then use Chrome's **⋮ -> Add to Home screen -> Install** for permanent full-screen mode.
-- **USB Cable:** Enable **Developer options -> USB debugging** on Android, plug in a USB data cable, and click **Tunnel USB &amp; Open Panel** in **Studio -> Connect**.
+- Installs an application launcher (`~/.local/share/applications/phonebox-glass.desktop` and `~/Desktop/PhoneBox-Glass.desktop`) pointing to [`start-phonebox.sh`](start-phonebox.sh).
+- Enables and starts `phonebox-glass.service` via `systemctl --user` (or `~/.config/autostart/phonebox-glass.desktop` fallback on minimal window managers) so it runs automatically at login.
+- Optional Linux packages for media/volume/USB: `playerctl`, `wireplumber` (`wpctl`) or `pulseaudio-utils` (`pactl`), and `adb`.
 
 ---
 
-## Project Structure
+## URLs &amp; Commands
 
-```text
-PhoneBox-Glass/
-├── assets/
-│   ├── fonts/               # Nevera-Regular.otf & Metropolis-Medium.otf
-│   └── wallpapers/          # 6 curated laptop wallpapers
-├── data/
-│   └── catalog.mjs          # 6 glass themes, 13 languages, 30 templates, 148 widgets
-├── docs/screenshots/        # Verified showcase screenshots
-├── scripts/
-│   └── verify-workflow.mjs  # Automated Chrome + API visual QA suite
-├── src/
-│   ├── server/              # Node.js HTTP/SSE server, SMTC, telemetry, ADB & QR pairing
-│   └── web/                 # Phone panel (/), Desktop Studio (/studio), CSS glass tokens, SVG icons
-├── Start-PhoneBox.ps1
-└── package.json
-```
+- **Phone Desk Panel:** `http://127.0.0.1:8765/`
+- **Desktop Visual Studio:** `http://127.0.0.1:8765/studio`
+- **Start Manually (Windows &amp; Linux):** `node src/server/index.mjs --open-studio`
+- **Run Automated Visual Verification:** `npm run verify`

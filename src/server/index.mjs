@@ -334,7 +334,12 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`  Phone Panel : http://127.0.0.1:${PORT}/`);
   console.log(`  Studio UI   : http://127.0.0.1:${PORT}/studio`);
   if (process.argv.includes('--open-studio')) {
-    const cmd = process.platform === 'win32' ? `start "" "http://127.0.0.1:${PORT}/studio"` : `open "http://127.0.0.1:${PORT}/studio"`;
+    const url = `http://127.0.0.1:${PORT}/studio`;
+    const cmd = process.platform === 'win32'
+      ? `start "" "${url}"`
+      : process.platform === 'linux'
+        ? `xdg-open "${url}" >/dev/null 2>&1 &`
+        : `open "${url}"`;
     exec(cmd);
   }
 });
